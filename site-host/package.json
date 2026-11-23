@@ -1,1 +1,1 @@
-{"name":"redstone-bench-site-host","private":true,"scripts":{"build":"bash sync.sh"}}
+{"name":"redstone-bench-site-host","private":true,"scripts":{"build":"if [ -d ../site ]; then bash sync.sh; else echo using committed dist; fi"}}

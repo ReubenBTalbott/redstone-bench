@@ -23,7 +23,8 @@ the maintainer can replay it and get the same numbers, so follow these steps in 
 ## 2. Add your model or harness
 
 Runs go through the vendor's own agent CLI, signed in on a normal subscription, so the model works the way users
-actually use it. `bench/run.py` has four runners to copy from:
+actually use it. opencode (`opencode run`) is an accepted harness for models whose vendor has no CLI of its own;
+say in the PR that the runs used opencode. `bench/run.py` has these runners to copy from:
 
 - **Codex** (`codex exec`): network off, workspace-write sandbox, plugins/apps/memories off.
 - **Cursor** (`cursor-agent`): same sandbox recipe as Antigravity, Cursor's own sandbox off (it cannot nest),
