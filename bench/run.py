@@ -773,6 +773,8 @@ def main():
     if agy:
         home, prof = agy_setup(f"{cfg}__{name}", ws)
         env = {"PATH": sandbox_path(agy_bin), "HOME": str(home), "TMPDIR": str(home / "tmp"), "TMPPREFIX": str(home / "tmp/zsh"), "LANG": "en_US.UTF-8"}
+        if IS_LINUX:
+            env["AGY_ACP_FORCE_FILE_STORAGE"] = "1"
         extra_ro = [agy_bin.parent] if IS_LINUX and str(agy_bin).startswith(str(pathlib.Path.home())) else []
         argv = sandbox_wrap(prof, home, ws, [str(agy_bin), "-p",
                 "Read TASK.md in this folder and do the task.", "--model", f"{MODELS[a.model]}-{a.effort}", "--effort", a.effort,

@@ -200,9 +200,11 @@ def agy_quota_ok(min_frac=0.02):
         try:
             agy_bin = pathlib.Path.home() / ".local/bin/agy"
             agy_cmd = str(agy_bin) if agy_bin.exists() else (shutil.which("agy") or "agy")
+            clean_env = {k: v for k, v in os.environ.items()
+                         if k not in ("GEMINI_HOME", "AGY_ACP_FORCE_FILE_STORAGE") and not k.startswith("ANTIGRAVITY_")}
             p = subprocess.run(
                 [agy_cmd, "-p", "/quota", "--output-format", "json"],
-                capture_output=True, text=True, timeout=25, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=25, stdin=subprocess.DEVNULL, env=clean_env,
             )
             data = json.loads(p.stdout)
             groups = ((data.get("command") or {}).get("data") or {}).get("groups") or []
