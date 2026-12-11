@@ -198,8 +198,10 @@ def agy_quota_ok(min_frac=0.02):
             return _LAST_AGY_OK
         _LAST_AGY_CHECK = now
         try:
+            agy_bin = pathlib.Path.home() / ".local/bin/agy"
+            agy_cmd = str(agy_bin) if agy_bin.exists() else (shutil.which("agy") or "agy")
             p = subprocess.run(
-                [str(pathlib.Path.home() / ".local/bin/agy"), "-p", "/quota", "--output-format", "json"],
+                [agy_cmd, "-p", "/quota", "--output-format", "json"],
                 capture_output=True, text=True, timeout=25, stdin=subprocess.DEVNULL,
             )
             data = json.loads(p.stdout)
