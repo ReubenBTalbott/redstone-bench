@@ -250,7 +250,14 @@ def claude_quota_ok():
             (B / "claude_usage.json").write_text(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                                             "five_hour": d.get("five_hour"), "seven_day": d.get("seven_day")}))
         except Exception:
-            pass
+            # The usage endpoint rate-limits readily (and lags a manual usage reset); ask Claude itself instead.
+            try:
+                p = subprocess.run([shutil.which("claude") or "claude", "-p", "Reply with just: ok", "--model", "claude-haiku-5-5"],
+                                   capture_output=True, text=True, timeout=90, stdin=subprocess.DEVNULL, cwd="/tmp")
+                out = (p.stdout + p.stderr).lower()
+                _LAST_CL_OK = p.returncode == 0 and not any(w in out for w in ("limit", "rate", "429"))
+            except Exception:
+                pass
         return _LAST_CL_OK
 
 
