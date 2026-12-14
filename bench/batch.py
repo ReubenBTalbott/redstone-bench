@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 B = ROOT / "runs" / os.environ.get("RSB_BATCH_DIR", "_batch")     # a second batch (another vendor) gets its own state folder
@@ -221,6 +222,37 @@ def agy_quota_ok(min_frac=0.02):
             return _LAST_AGY_OK
 
 
+_LAST_CL_CHECK = 0.0
+_LAST_CL_OK = True
+
+
+def claude_quota_ok():
+    """Claude subscription 5-hour and weekly utilization from the OAuth usage endpoint; cached 120s (it rate-limits).
+    A new run only starts below RSB_CLAUDE_STOP percent (default 60) of the 5-hour window, so a run started late in
+    a window isn't cut off by the rate limit and thrown away. No token file (macOS keychain) means no gate."""
+    global _LAST_CL_CHECK, _LAST_CL_OK
+    with _QUOTA_LOCK:
+        now = time.time()
+        if now - _LAST_CL_CHECK < 120:
+            return _LAST_CL_OK
+        _LAST_CL_CHECK = now
+        try:
+            creds = json.loads((pathlib.Path.home() / ".claude/.credentials.json").read_text())
+            token = creds["claudeAiOauth"]["accessToken"]
+            req = urllib.request.Request("https://api.anthropic.com/api/oauth/usage", headers={
+                "Authorization": "Bearer " + token, "anthropic-beta": "oauth-2025-04-20", "Accept": "application/json"})
+            d = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            stop = float(os.environ.get("RSB_CLAUDE_STOP", "60"))
+            five = float((d.get("five_hour") or {}).get("utilization") or 0)
+            week = float((d.get("seven_day") or {}).get("utilization") or 0)
+            _LAST_CL_OK = five < stop and week < 99
+            (B / "claude_usage.json").write_text(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                                            "five_hour": d.get("five_hour"), "seven_day": d.get("seven_day")}))
+        except Exception:
+            pass
+        return _LAST_CL_OK
+
+
 _LAST_OC_CHECK = 0.0
 _LAST_OC_OK = True
 
@@ -268,6 +300,8 @@ def ready():
     if not wait_until_ok():
         return False
     if os.environ.get("RSB_AGY_QUOTA") == "1" and not agy_quota_ok():
+        return False
+    if os.environ.get("RSB_CLAUDE_QUOTA") == "1" and not claude_quota_ok():
         return False
     if os.environ.get("RSB_OPENCODE_QUOTA") == "1" and not opencode_quota_ok():
         return False
