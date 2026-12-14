@@ -236,14 +236,17 @@ def claude_quota_ok():
         if now - _LAST_CL_CHECK < 120:
             return _LAST_CL_OK
         _LAST_CL_CHECK = now
+        sf = B / "claude_stop"      # live override, no restart needed; 0 pauses new runs
+        stop = float(sf.read_text().strip() if sf.exists() else os.environ.get("RSB_CLAUDE_STOP", "60"))
+        if stop <= 0:
+            _LAST_CL_OK = False
+            return False
         try:
             creds = json.loads((pathlib.Path.home() / ".claude/.credentials.json").read_text())
             token = creds["claudeAiOauth"]["accessToken"]
             req = urllib.request.Request("https://api.anthropic.com/api/oauth/usage", headers={
                 "Authorization": "Bearer " + token, "anthropic-beta": "oauth-2025-04-20", "Accept": "application/json"})
             d = json.loads(urllib.request.urlopen(req, timeout=10).read())
-            sf = B / "claude_stop"      # live override, no restart needed
-            stop = float(sf.read_text().strip() if sf.exists() else os.environ.get("RSB_CLAUDE_STOP", "60"))
             five = float((d.get("five_hour") or {}).get("utilization") or 0)
             week = float((d.get("seven_day") or {}).get("utilization") or 0)
             _LAST_CL_OK = five < stop and week < 99
