@@ -242,7 +242,8 @@ def claude_quota_ok():
             req = urllib.request.Request("https://api.anthropic.com/api/oauth/usage", headers={
                 "Authorization": "Bearer " + token, "anthropic-beta": "oauth-2025-04-20", "Accept": "application/json"})
             d = json.loads(urllib.request.urlopen(req, timeout=10).read())
-            stop = float(os.environ.get("RSB_CLAUDE_STOP", "60"))
+            sf = B / "claude_stop"      # live override, no restart needed
+            stop = float(sf.read_text().strip() if sf.exists() else os.environ.get("RSB_CLAUDE_STOP", "60"))
             five = float((d.get("five_hour") or {}).get("utilization") or 0)
             week = float((d.get("seven_day") or {}).get("utilization") or 0)
             _LAST_CL_OK = five < stop and week < 99
@@ -286,7 +287,9 @@ def wait_until_ok():
     except Exception:
         return True
     if time.time() < until:
-        return False
+        # A manual usage reset clears a Claude rate limit early: trust a fresh usage reading over the stored reset time.
+        if not (os.environ.get("RSB_CLAUDE_QUOTA") == "1" and claude_quota_ok()):
+            return False
     f.unlink(missing_ok=True)
     return True
 
