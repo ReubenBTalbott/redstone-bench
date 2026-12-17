@@ -68,7 +68,7 @@ def find_cli(name, *fallbacks):
 
 
 def bwrap_argv(home, ws, cmd, extra_ro=()):
-    """Linux filesystem sandbox via bubblewrap: hides the real HOME, host /tmp, this repo and other runs."""
+    """Linux sandbox via bubblewrap: hides the real HOME, host /tmp, this repo, other runs and other processes."""
     argv = ["bwrap", "--ro-bind", "/usr", "/usr", "--ro-bind", "/etc", "/etc"]
     for p in ("/bin", "/sbin", "/lib", "/lib64", "/opt"):
         if os.path.islink(p):
@@ -78,7 +78,7 @@ def bwrap_argv(home, ws, cmd, extra_ro=()):
     resolv = os.path.realpath("/etc/resolv.conf")
     if os.path.exists(resolv) and not resolv.startswith(("/etc/", "/usr/")):
         argv += ["--ro-bind", resolv, resolv]
-    argv += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/var/tmp", "--tmpfs", "/home"]
+    argv += ["--unshare-pid", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/var/tmp", "--tmpfs", "/home"]
     for p in extra_ro:
         ps = str(p)
         if os.path.exists(ps):
