@@ -244,6 +244,13 @@ def claude_quota_ok():
         try:
             creds = json.loads((pathlib.Path.home() / ".claude/.credentials.json").read_text())
             token = creds["claudeAiOauth"]["accessToken"]
+            left = creds["claudeAiOauth"].get("expiresAt", float("inf")) / 1000 - now
+            if left < MINUTES * 60 + 120:     # runs can't renew the sign-in, so it must outlast a whole run
+                _LAST_CL_OK = False
+                if left < 0:                  # the host CLI renews it once expired; the next check sees the new one
+                    subprocess.run([shutil.which("claude") or "claude", "-p", "Reply with just: ok", "--model", "claude-haiku-5-5"],
+                                   capture_output=True, timeout=90, stdin=subprocess.DEVNULL, cwd="/tmp")
+                return False
             req = urllib.request.Request("https://api.anthropic.com/api/oauth/usage", headers={
                 "Authorization": "Bearer " + token, "anthropic-beta": "oauth-2025-04-20", "Accept": "application/json"})
             d = json.loads(urllib.request.urlopen(req, timeout=10).read())

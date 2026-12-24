@@ -333,8 +333,10 @@ def claude_setup(tag, ws):
         creds = pathlib.Path.home() / ".claude/.credentials.json"
         if creds.exists():
             dst = home / ".claude/.credentials.json"
-            shutil.copy2(creds, dst)
-            dst.chmod(0o600)
+            # Access token only: refresh tokens are single-use, so a run renewing its copy would sign the host out.
+            oauth = json.loads(creds.read_text())["claudeAiOauth"]
+            dst.touch(mode=0o600)
+            dst.write_text(json.dumps({"claudeAiOauth": {k: v for k, v in oauth.items() if not k.startswith("refreshToken")}}))
     return home, prof
 
 
