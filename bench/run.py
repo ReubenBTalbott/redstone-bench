@@ -30,8 +30,9 @@ MODELS = {"sol62": "gpt-6.2-sol", "astra62": "gpt-6.2-astra",
           "grok": "grok-4.7",
           "wonder-full": "muse-wonder-full-1.0", "wonder": "muse-wonder-1.0", "ember": "muse-ember-1.0",
           "spark13": "muse-spark-1.3", "spark12": "muse-spark-1.2", "glm53": "opencode-go/glm-5.3",
-          "dsflash41": "opencode-go/deepseek-v4.1-flash"}
-OPENCODE = {"glm53", "dsflash41"}                    # these run through the opencode CLI (opencode run) on the OpenCode Go subscription
+          # OpenCode moved this ID from build 1017 to 1214 on 2026-12-14: dsflash41 is the 1017 runs, now unreachable here
+          "dsflash41": "opencode-go/deepseek-v4.1-flash", "dsflash1214": "opencode-go/deepseek-v4.1-flash"}
+OPENCODE = {"glm53", "dsflash41", "dsflash1214"}                    # these run through the opencode CLI (opencode run) on the OpenCode Go subscription
 AGY = {"carbon", "neon", "hydrogen"}                 # these run through the Antigravity CLI (agy) instead of Codex
 CLAUDE = {"opus55", "sonnet55", "haiku55"}           # these run through the Claude Code CLI (claude) on subscription
 CURSOR = {"grok"}                      # these run through the Cursor CLI (cursor-agent)
@@ -272,7 +273,8 @@ def opencode_setup(tag, ws):
     for (sql,) in src.execute("select sql from sqlite_master where sql is not null and name not like 'sqlite_%' "
                               "order by type='index'"):
         dst.execute(sql)
-    for t in ("__drizzle_migrations", "migration"):
+    tables = {n for (n,) in dst.execute("select name from sqlite_master where type = 'table'")}
+    for t in {"__drizzle_migrations", "migration"} & tables:      # newer opencode versions have only the second
         rows = src.execute(f'select * from "{t}"').fetchall()
         if rows:
             dst.executemany(f'insert into "{t}" values ({",".join("?" * len(rows[0]))})', rows)

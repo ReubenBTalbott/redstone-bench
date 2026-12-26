@@ -32,7 +32,7 @@ MODELS = {"sol62": "GPT-6.2 Sol", "astra62": "GPT-6.2 Astra", "sol": "GPT-6.1 So
           "neon": "Gemini 4 Neon", "carbon": "Gemini 4 Carbon", "hydrogen": "Gemini 4 Hydrogen",
           "opus55": "Claude Opus 5.5", "sonnet55": "Claude Sonnet 5.5", "haiku55": "Claude Haiku 5.5", "grok": "Grok 4.7",
           "wonder-full": "Muse Wonder Full 1.0", "wonder": "Muse Wonder 1.0", "ember": "Muse Ember 1.0", "spark13": "Muse Spark 1.3", "spark12": "Muse Spark 1.2",
-          "glm53": "GLM 5.3", "dsflash41": "DeepSeek V4.1 Flash"}
+          "glm53": "GLM 5.3", "dsflash1214": "DeepSeek V4.1 Flash 1214", "dsflash41": "DeepSeek V4.1 Flash 1017"}
 EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"]
 
 
