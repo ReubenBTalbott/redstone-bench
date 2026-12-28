@@ -32,7 +32,7 @@
   const models = [...new Set(d.configs.map(mkey))];
   const modelName = Object.fromEntries(d.configs.map((c) => [mkey(c), short(c)]));
   // one colour and one shape per model, so colour is never the only cue
-  const MK = { sol62: ["#123f94", "star"], astra62: ["#a3202d", "down"], sol: ["#2a78d6", "circle"], terra: ["#1baf7a", "square"], astra: ["#e34948", "tri"], luna: ["#eda100", "diamond"], neon: ["#0099b8", "cross"], carbon: ["#b0308f", "pent"], opus55: ["#d4652f", "oct"], grok: ["#3a3ab8", "hex"], glm53: ["#5f8a1c", "x"], dsflash41: ["#6d4bd8", "bar"], dsflash1214: ["#1f1a6b", "bar"] };
+  const MK = { sol62: ["#123f94", "star"], astra62: ["#a3202d", "down"], sol: ["#2a78d6", "circle"], terra: ["#1baf7a", "square"], astra: ["#e34948", "tri"], luna: ["#eda100", "diamond"], neon: ["#0099b8", "cross"], carbon: ["#b0308f", "pent"], hydrogen: ["#5aa9e6", "pent"], opus55: ["#d4652f", "oct"], haiku55: ["#eaa27c", "oct"], grok: ["#3a3ab8", "hex"], glm53: ["#5f8a1c", "x"], dsflash41: ["#6d4bd8", "bar"], dsflash1214: ["#1f1a6b", "bar"] };
   const glyph = (k, x, y, r, extra = {}) => {
     const [fill, sh] = MK[k] || ["#8f9da8", "circle"], a = { fill, stroke: "#fff", "stroke-width": 1.5, ...extra };
     if (sh === "circle") return svg("circle", { cx: x, cy: y, r, ...a });
